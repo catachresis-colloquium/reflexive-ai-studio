@@ -7,12 +7,25 @@ Confirmed or likely missing:
   base is ultimately accepted as its renamed copy.
 * The original-name `reflexive2studio.html`, unless the preserved v2 is
   ultimately accepted as its renamed copy.
-* `Labanotation Studio Overhaul_files/saved_resource(1).html` and the absent
-  saved-page companion directory.
 * The user's broader original design notes.
 * Any exported score, DSL, MIDI, or Laban data files.
 * Any accompanying archive. The recovered conversation does not establish
   that a ZIP was generated or give one a name.
+
+== Recovered saved-page companion
+
+The previously suspected missing saved-page companion exists at its original
+OneDrive source as `Labanotation Studio Overhaul_files/`.
+
+Its `saved_resource.html` is a browser-serialised copy of the polished
+Reflexive Movement Studio already preserved under `archive/recovered-base/`.
+The JavaScript payloads are byte-identical; the saved-page copy differs only
+through browser-rendered DOM state and injected sandbox styling.
+
+Its `saved_resource(1).html` is the OpenAI web-sandbox iframe wrapper, not a
+second studio implementation. The companion directory is therefore recovered
+evidence, but it is not an additional application artifact and is deliberately
+not duplicated into this repository.
 
 The polished scaffold stores unsaved projects in browser local storage under
 the key `reflexive-laban-autosave`. Searching a browser profile may expose
@@ -22,4 +35,3 @@ separately authorised and narrowly scoped privacy pass.
 Recovered archives must be secret-scanned before listing or extraction and
 must be extracted into an isolated new directory without overwriting these
 known artifacts.
-

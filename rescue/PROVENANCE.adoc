@@ -47,6 +47,34 @@ generated deliverables: `labanotation_studio.html` and
 the recovered v2 and polished base are renamed copies of the two HTML roles,
 but the filename mapping is not cryptographically proved.
 
+== OneDrive saved-page companion
+
+The saved-page companion directory was subsequently located at
+`C:\Users\USER\OneDrive\Attachments\Labanotation Studio Overhaul_files`.
+It was secret-scanned before inspection.
+
+[cols="1,1,2",options="header"]
+|===
+|File |SHA-256 |Finding
+
+|`saved_resource.html`
+|`447f072a1e0186fcd02690358f935dba22c6ecb6f8371ef6567941387ae9d92c`
+|Browser-serialised form of the polished workbench. Its extracted JavaScript
+payload has SHA-256
+`0fd3329f67cdf5bd672e41050d08da029843997cd415105619ee1ed3b7ad4ef1`,
+exactly matching the extracted JavaScript in
+`archive/recovered-base/reflexive-ai-studio.html`.
+
+|`saved_resource(1).html`
+|`428f3dd9b2976be1afe3a1acd0394b1bcff31dbe9ee11358d4b22b50b2bcac95`
+|OpenAI web-sandbox iframe wrapper referring to `saved_resource.html`; not a
+separate studio implementation.
+|===
+
+The source directory remains untouched. It is recorded rather than copied
+because it adds browser runtime state and sandbox support assets, not unique
+application source.
+
 == Ruled-out archive
 
 `C:\Users\USER\Zotero\storage\GMB6IU7K\threejs-behavioral-sandbox.zip`
@@ -61,4 +89,3 @@ The NauticalCore Semaphore Flag Animator was a feasibility catalyst: seeing a
 browser-based semaphore animation made an audio/choreographic studio appear
 practical. It is not recovered source, a component, proof of derivation, or the
 missing archive.
-
