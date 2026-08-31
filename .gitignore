@@ -1,0 +1,24 @@
+# Zotero/browser sidecars are provenance metadata, not application source.
+.zotero-ft-cache
+.zotero-reader-state
+*_files/
+
+# Browser and local runtime state may contain unrelated private data.
+browser-profile/
+local-storage/
+
+# Generated/build/dependency output.
+node_modules/
+target/
+build/
+dist/
+coverage/
+.cache/
+
+# Credentials and local overrides.
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+

@@ -1,0 +1,35 @@
+= Reflexive AI Studio — recovered prototype set
+:toc:
+
+This private repository preserves the three unique application artifacts that
+survived from the audio/choreographic studio prototype. It is a recovery
+snapshot, not the integrated final studio and not a deployment.
+
+== Preserved applications
+
+* `archive/prototypes/reflexive-studio-a.html` — the first recovered
+  audio/AI/mannequin prototype.
+* `archive/prototypes/reflexive2studio-b.html` — the expanded v2 prototype.
+* `archive/recovered-base/reflexive-ai-studio.html` — the polished,
+  dependency-free Labanotation/movement-workbench scaffold.
+
+The first two files contain valuable music DSL, synthesis, MIDI, Magenta,
+mannequin, and heuristic music-to-movement work, together with known prototype
+defects. The polished base contains a substantial score editor but does not
+contain the earlier AI, MIDI, synthesis, compositions, or audio-to-movement
+bridge. These files must therefore remain separate historical inputs; they
+must not be represented as one finished implementation.
+
+== Evidence boundary
+
+The recovered HTML passes JavaScript syntax checking. Browser startup, audio,
+model loading, MIDI correctness, canvas interaction, autosave, cross-browser
+behaviour, and professional Labanotation correctness have not yet been
+independently demonstrated.
+
+No licence or public-release permission was encoded in the recovered files.
+Keep this repository private until authorship and licensing are resolved.
+
+See `rescue/PROVENANCE.adoc` for hashes and lineage and
+`rescue/MISSING.adoc` for the remaining recovery targets.
+

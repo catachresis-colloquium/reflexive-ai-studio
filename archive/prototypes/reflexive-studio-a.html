@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Homoiconic Visualization Studio — Laban + Mannequin</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@magenta/music@1.23.1/dist/magentamusic.min.js"></script>
+<script src="https://unpkg.com/@tonejs/midi"></script>
+<style>
+:root {
+  --bg: #09090b; --panel: #18181b; --panel-border: #27272a;
+  --accent: #0284c7; --accent-hover: #0369a1; --accent2: #f59e0b;
+  --muted: #a1a1aa; --text: #f4f4f5;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: ui-sans-serif, system-ui, sans-serif; }
+h1 { font-size: 1.1rem; padding: 1rem 1.5rem; margin: 0; background: #121214; border-bottom: 1px solid var(--panel-border); font-weight: 600; }
+#stage { display: flex; height: 380px; border-bottom: 1px solid var(--panel-border); }
+.panel-half { flex: 1; position: relative; background: #121214; border-right: 1px solid var(--panel-border); }
+.panel-half:last-child { border-right: none; }
+/* CRITICAL FIX: The canvases need strict sizing to not collapse */
+.panel-half canvas { width: 100%; height: 100%; display: block; }
+.panel-half h3 { position: absolute; top: 12px; left: 16px; margin: 0; font-size: 0.7rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; z-index: 2; font-family: monospace; }
+#controls { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; padding: 1.5rem; }
+.card { background: var(--panel); border: 1px solid var(--panel-border); border-radius: 8px; padding: 1.25rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+textarea { width: 100%; background: #000; color: #d4d4d8; border: 1px solid var(--panel-border); border-radius: 6px; padding: 0.75rem; font-family: monospace; font-size: 0.8rem; line-height: 1.5; resize: vertical; margin-top: 0.5rem; outline: none; }
+textarea:focus { border-color: var(--accent); }
+button { background: var(--accent); color: white; border: none; border-radius: 6px; padding: 0.5rem 1rem; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: 0.2s; margin: 0.25rem 0.25rem 0 0; }
+button:hover { background: var(--accent-hover); transform: translateY(-1px); }
+button.secondary { background: #27272a; } button.secondary:hover { background: #3f3f46; }
+button.green { background: #059669; } button.green:hover { background: #047857; }
+button.yellow { background: #d97706; } button.yellow:hover { background: #b45309; }
+#transport { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; padding: 1rem 1.5rem; background: var(--panel); margin: 0 1.5rem 1.5rem; border-radius: 8px; border: 1px solid var(--panel-border); }
+input[type=range] { accent-color: var(--accent); }
+#pianoroll-container { background: var(--panel); margin: 1.5rem; border: 1px solid var(--panel-border); border-radius: 8px; padding: 1rem; }
+#pianoroll { width: 100%; height: 280px; display: block; border-radius: 4px; border: 1px solid #27272a; margin-top: 0.5rem; }
+.row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; align-items: center; }
+label { font-size: 0.75rem; color: var(--muted); font-weight: 500; }
+.small { font-size: 0.7rem; color: var(--muted); margin-top: 0.5rem; line-height: 1.4; }
+#status { font-family: monospace; color: var(--accent2); font-size: 0.75rem; margin-left: auto; }
+</style>
+</head>
+<body>
+<h1>🧬 Homoiconic Visualization Studio — Mannequin ↔ Labanotation [code is data]</h1>
+<div id="stage">
+  <div class="panel-half"><h3>MANNEQUIN — taxis reflect (spring physics)</h3><canvas id="mannequin"></canvas></div>
+  <div class="panel-half"><h3>LABAN STAFF — direction / level / duration</h3><canvas id="laban"></canvas></div>
+</div>
+
+<div id="controls">
+  <div class="card">
+    <label>GENERAL PURPOSE DSL INPUT — paste your 🎼 blocks</label>
+    <textarea id="inputDSL" rows="22">🎼 Donna — “The Mountain Holds”
+Hybrid palette: kaba gaida / deep kaval, low strings, soft pad, tupan  
+Meter: 9/8  
+Tempo: 68 BPM (dotted‑quarter = 68)  
+Key centre: D minor pentachord  
+Taxis: lowering
+
+🎹 Track Layout (MIDI)
+Track 1 — Kaval / Gaida (Lead)
+Track 2 — Cello (Support)
+Track 3 — Bass (Pedal)
+Track 4 — Soft Pad (Drone)
+Track 5 — Tupan (Percussion)
+
+🎧 0:00–0:10 — Grounding Drone
+Track 2 — Cello
+Note: D2
+Duration: 4 bars (tied whole notes)
+Velocity: 40–50
+Track 3 — Bass
+Note: D1
+Duration: 4 bars
+Velocity: 45–55
+Track 4 — Pad
+Notes: D3–A3–D4
+Duration: 4 bars
+Velocity: 30–40
+
+🎼 0:10–0:25 — Donna’s Motif (Primary Theme)
+Track 1 — Kaval / Gaida
+Bar 1 (9/8)
+D4 (quarter, vel 70)
+E4 (quarter, vel 72)
+F4 (quarter, vel 75)
+E4 (eighth, vel 68)
+D4 (eighth, vel 65)
+Bar 2 (9/8)
+D4 (quarter)
+F4 (quarter)
+G4 (quarter)
+F4 (eighth)
+E4 (eighth)
+
+🎼 Anya — “Run Toward the Rift”
+Hybrid palette: sopilka, violins, frame drum, airy pad  
+Meter: 5/8 → 2/4 bursts  
+Tempo: 120 BPM  
+Key centre: A Dorian  
+Taxis: raising
+
+🎹 Track Layout (MIDI)
+Track 1 — Sopilka (Lead)
+Track 2 — Violins (Ostinato)
+Track 3 — Frame Drum
+Track 4 — Airy Pad
+
+🎧 0:00–0:08 — Breath Before Motion
+Track 4 — Pad
+A2–E3–A3 (whole note)
+Velocity: 30–40
+
+🎼 0:08–0:20 — Anya’s Motif (Primary Theme)
+Track 1 — Sopilka
+Bar 1 (5/8)
+A4, C5, D5, E5, C5 (eighths, vel 75–85)
+Bar 2 (5/8)
+B4, D5, F♯5, E5, D5 (eighths)
+</textarea>
+    <div class="row">
+      <button id="btnParse">Parse DSL</button>
+      <button id="btnDonna" class="secondary">Load Donna Only</button>
+      <button id="btnAnya" class="secondary">Load Anya Only</button>
+      <span id="status">Ready.</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <label>HOMOICONIC CODE — (code ↔ data) S-EXP + Reflective Self</label>
+    <textarea id="sexpr" rows="10">; code is data, data is code
+(seq
+  (note D4 4n 70)
+  (note E4 4n 72)
+  (note F4 4n 75)
+  (note E4 8n 68)
+  (note D4 8n 65)
+  (transpose (seq (note D4 4n 60) (note F4 4n 60)) 2)
+)
+</textarea>
+    <div class="row">
+      <button id="btnEvalSexpr" class="green">Evaluate S-Expr → Replace Lead</button>
+      <button id="btnReify" class="secondary">Reify Current → S-Expr</button>
+    </div>
+    <textarea id="homoOut" rows="8" placeholder="Reflection / Error logs appear here"></textarea>
+    <div class="small">Homoiconic: <code>evalSExprNode</code> is stored as string, editable, and can <code>Function()</code> itself. Laban symbols are meta-icons of movement.</div>
+  </div>
+</div>
+
+<div id="transport">
+  <button id="btnPlay">▶ Play</button>
+  <button id="btnStop" class="secondary">■ Stop</button>
+  <button id="btnAccomp" class="green">+ Generate Accompaniment</button>
+  <button id="btnAi" class="yellow">Magenta AI Continue</button>
+  <button id="btnExport" class="secondary">Export MIDI</button>
+
+  <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center;border-left:1px solid #2a2a2a;padding-left:1rem;margin-left:0.5rem">
+    <label>Transpose <input id="transpose" type="range" min="-12" max="12" value="0"> <span id="transVal">0</span></label>
+    <label>Timbre cutoff <input id="timbre" type="range" min="200" max="8000" value="1200"> <span id="timbreVal">1200</span></label>
+    <button id="btnCadence" class="secondary">Cadence → Tonic Resolve</button>
+    <label>Taxis <input id="taxis" type="range" min="-1" max="1" step="0.01" value="-0.6"> <span id="taxisVal">lowering</span></label>
+  </div>
+
+  <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center;border-left:1px solid #2a2a2a;padding-left:1rem;margin-left:0.5rem">
+    <label>Interpolate A↔B <input id="interp" type="range" min="0" max="1" step="0.01" value="0"> <span id="interpVal">0</span></label>
+    <button id="btnInterp" class="secondary">Apply Interpolation</button>
+    <label>Extrapolate bars <input id="extBars" type="number" value="2" style="width:50px; background:#000; color:#fff; border:1px solid #2a2a2a; padding:2px 4px; border-radius:4px;"></label>
+    <select id="regMode" style="background:#000; color:#fff; border:1px solid #2a2a2a; padding:2px 4px; border-radius:4px;"><option value="linear">linear regression</option><option value="quadratic">quadratic</option></select>
+    <button id="btnExtrap" class="secondary">Extrapolate via Regression</button>
+  </div>
+</div>
+
+<div id="pianoroll-container">
+  <label>Piano Roll + Regression Trend (yellow = regression)</label>
+  <canvas id="pianoroll"></canvas>
+</div>
+
+<script>
+// Safely bind DOM elements
+const els = {
+  input: document.getElementById('inputDSL'), status: document.getElementById('status'),
+  mannequin: document.getElementById('mannequin'), laban: document.getElementById('laban'),
+  piano: document.getElementById('pianoroll'), sexpr: document.getElementById('sexpr'),
+  homoOut: document.getElementById('homoOut'),
+  mannequinCtx: document.getElementById('mannequin')?.getContext('2d'),
+  labanCtx: document.getElementById('laban')?.getContext('2d'),
+  pianoCtx: document.getElementById('pianoroll')?.getContext('2d'),
+};
+function log(m){ if(els.status) els.status.textContent=m; }
+function logErr(e){ if(els.homoOut) els.homoOut.value = `Error:\n${e.message}\n${e.stack}`; console.error(e); }
+
+let state = {
+  comps: [], currentComp: null, currentFlat: null, instMap: {},
+  mannequinState: { leftArmAngle:-2.2, rightArmAngle:-0.9, leftArmLen:40, rightArmLen:40, taxisOffset:0, vLeftAngle:0, vRightAngle:0, vLeftLen:0, vRightLen:0, vTaxis:0 },
+  mannequinTarget: { leftArmAngle:-2.2, rightArmAngle:-0.9, leftArmLen:40, rightArmLen:40, taxisOffset:0 },
+  currentQ: 0, regressionLine: null, isPlaying: false
+};
+
+// Canvas Resizing
+function resizeCanvas(c){ 
+  if(!c) return;
+  const r = c.getBoundingClientRect(); const dpr = window.devicePixelRatio || 1; 
+  if(r.width === 0 || r.height === 0) return; // Prevent 0x0 scaling
+  c.width = r.width * dpr; c.height = r.height * dpr; 
+  c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0); 
+  if(!state.isPlaying) {
+    if(c.id === 'mannequin') drawMannequin(els.mannequinCtx, state.mannequinState, state.mannequinTarget, 0);
+    if(c.id === 'laban' && state.currentFlat) drawLaban(els.labanCtx, state.currentFlat.flat, state.currentFlat.totalQ, state.currentQ);
+    if(c.id === 'pianoroll' && state.currentFlat) drawPianoRoll(els.pianoCtx, state.currentFlat.flat, state.currentFlat.totalQ, state.regressionLine);
+  }
+}
+['mannequin','laban','pianoroll'].forEach(id => { const c = document.getElementById(id); if(c) { const ro = new ResizeObserver(()=>resizeCanvas(c)); ro.observe(c); resizeCanvas(c); } });
+
+// Audio Engine Setup
+let masterReverb, masterDelay, effectsReady = false;
+
+// Helpers
+function noteNameToMidi(n){ try{return Tone.Frequency(n).toMidi();}catch(e){return 60;} }
+function midiToNote(m){ try{return Tone.Frequency(m,'midi').toNote();}catch(e){return 'C4';} }
+function parseMeter(s){ const m=s.match(/(\d+)\s*\/\s*(\d+)/); return m?{num:+m[1],den:+m[2]}:{num:4,den:4}; }
+function parseTimeStr(s){ const p=s.split(':').map(Number); return p.length===2 ? p[0]*60+p[1] : 0; }
+function parseDurationStr(s){ s=s.toLowerCase(); if(s.includes('dotted')&&s.includes('quarter'))return 1.5; if(s.includes('quarter'))return 1; if(s.includes('eighth'))return 0.5; if(s.includes('whole'))return 4; if(s.includes('half'))return 2; return 1; }
+function parsePitchList(txt){ const m=txt.match(/[A-G][#b]?[0-9]/g); return m||[]; }
+
+// Parsing
+function parseDSL(text){
+  const pieces = text.split(/🎼/).filter(p=>p.trim().length>2); const comps=[];
+  for(let raw of pieces){
+    raw = '🎼'+raw;
+    const title = (raw.split('\n').find(l=>l.trim().length>3)||'Untitled').replace(/[🎼🎧🎹🎵]/g,'').trim().slice(0,60);
+    const meterM = raw.match(/Meter:\s*([^\n]+)/i); const meter = meterM?parseMeter(meterM[1]):{num:4,den:4};
+    const tempoM = raw.match(/Tempo:\s*(\d+)/i); const tempo = tempoM?+tempoM[1]:100;
+    const keyM = raw.match(/Key centre:\s*([^\n]+)/i)||raw.match(/Key center:\s*([^\n]+)/i); const keyCentreStr = keyM?keyM[1].trim():'C major';
+    const taxisM = raw.match(/Taxis:\s*(\w+)/i); const taxis = taxisM?taxisM[1].toLowerCase():'lowering';
+    const trackDef = {};
+    const trackLines = raw.match(/Track\s+\d+\s*[—-]\s*[^\n]+/g);
+    if(trackLines) trackLines.forEach(l=>{ const m=l.match(/Track\s+(\d+)\s*[—-]\s*([^\n(]+)(?:\(?([^)]*)\)?)?/); if(m) trackDef[+m[1]]={name:m[2].trim()}; });
+    
+    const sections = [];
+    const secSplits = raw.split(/(?=\d+:\d+\s*[–—-]\s*\d+:\d+\s*[—-])/);
+    for(let sp of secSplits){
+      const timeM = sp.match(/(\d+:\d+)\s*[–—-]\s*(\d+:\d+)\s*[—-]\s*([^\n]+)/); if(!timeM) continue;
+      const sec = {start:timeM[1],end:timeM[2],name:timeM[3].trim(),tracks:{}};
+      const tBlocks = sp.split(/(?=Track\s+\d+\s*[—-])/);
+      for(let tb of tBlocks){
+        const h = tb.match(/Track\s+(\d+)\s*[—-]\s*([^\n]+)/); if(!h) continue;
+        const tid = +h[1]; const tName = h[2].trim(); const notes = [];
+        
+        // Parse single notes like: D4 (quarter, vel 70)
+        const parenRe = /([A-G][#b]?[0-9])\s*\(([^)]+)\)/g; let m;
+        while((m = parenRe.exec(tb)) !== null){ 
+          const pn = m[1]; const dur = parseDurationStr(m[2]); 
+          const vm = m[2].match(/vel(?:ocity)?\s*([0-9]+)/i); 
+          notes.push({pitchName:pn, midi:noteNameToMidi(pn), durationQuarters:dur, velocity:(vm?+vm[1]:70)/127}); 
+        }
+        
+        // Parse raw lists like: Notes: D3-A3-D4
+        const noteLineRe = /Notes?:\s*([A-G0-9–—\-\s]+)/gi; let nl;
+        while((nl = noteLineRe.exec(tb)) !== null){
+          if(notes.length > 0) continue; // Skip if we already found parens
+          const plist = parsePitchList(nl[1]); 
+          const durL = tb.slice(nl.index).match(/Duration:\s*([^\n]+)/i); 
+          const velL = tb.slice(nl.index).match(/Velocity:\s*([^\n]+)/i);
+          let durQ = 4; 
+          if(durL){ const txt=durL[1]; if(/bar/i.test(txt)){ const b=parseInt(txt)||1; durQ = b*meter.num*(4/meter.den);} else durQ = parseDurationStr(txt); }
+          let v = 60; 
+          if(velL){ const vm2 = velL[1].match(/(\d+)\s*[–—-]\s*(\d+)/); if(vm2) v = (+vm2[1] + +vm2[2])/2; else { const s = velL[1].match(/(\d+)/); if(s) v = +s[1]; } }
+          if(plist.length){ plist.forEach(pn => { notes.push({pitchName:pn, midi:noteNameToMidi(pn), durationQuarters:durQ, velocity:v/127}); }); }
+        }
+        if(notes.length) sec.tracks[tid] = {name:tName, notes};
+      }
+      sections.push(sec);
+    }
+    if(Object.keys(trackDef).length===0) trackDef[1] = {name:'Lead'};
+    comps.push({title, meter, tempo, keyCentreStr, taxis, trackDef, sections});
+  }
+  return comps;
+}
+
+function flattenComp(comp){
+  let absQ=0; const flat={};
+  for(let id in comp.trackDef) flat[id] = {name:comp.trackDef[id].name, notes:[]};
+  let leadAll=[];
+  comp.sections.forEach(sec=>{
+    let secDurSec = Math.max(0, parseTimeStr(sec.end)-parseTimeStr(sec.start));
+    let secDurQ = secDurSec * comp.tempo / 60; let maxTrackQ = 0;
+    for(let tid in sec.tracks){
+      const t = sec.tracks[tid]; let curQ = 0;
+      t.notes.forEach(nt => {
+        if(!flat[tid]) flat[tid] = {name:t.name, notes:[]};
+        flat[tid].notes.push({pitchName:nt.pitchName, midi:nt.midi, startQ:absQ+curQ, durationQ:nt.durationQuarters, velocity:nt.velocity});
+        if(+tid === 1) leadAll.push({startQ:absQ+curQ, midi:nt.midi});
+        curQ += nt.durationQuarters;
+      });
+      maxTrackQ = Math.max(maxTrackQ, curQ);
+    }
+    secDurQ = Math.max(secDurQ, maxTrackQ || 4);
+    absQ += secDurQ;
+  });
+  return {flat, totalQ: Math.max(absQ, 4), totalSec: absQ*60/comp.tempo, leadNotes: leadAll.sort((a,b)=>a.startQ-b.startQ)};
+}
+
+// Visuals
+function pitchToAngles(midi, vel){
+  const norm = Math.max(0, Math.min(1, (midi-48)/36));
+  const left = -Math.PI*0.75 + norm*Math.PI*0.55;
+  const right = -Math.PI*0.25 - norm*Math.PI*0.55;
+  return {leftAngle:left, rightAngle:right, len:32+vel*45};
+}
+
+function drawMannequin(ctx, cur, target, tSec){
+  if(!ctx) return;
+  tSec = isNaN(tSec) ? 0 : tSec;
+  const spring = 0.15, friction = 0.75;
+  
+  // Guard against NaN poisoning
+  if(isNaN(target.leftArmAngle)) target.leftArmAngle = -2.2;
+  if(isNaN(target.rightArmAngle)) target.rightArmAngle = -0.9;
+  
+  cur.vLeftAngle += (target.leftArmAngle - cur.leftArmAngle) * spring; cur.vLeftAngle *= friction; cur.leftArmAngle += cur.vLeftAngle;
+  cur.vRightAngle += (target.rightArmAngle - cur.rightArmAngle) * spring; cur.vRightAngle *= friction; cur.rightArmAngle += cur.vRightAngle;
+  cur.vLeftLen += (target.leftArmLen - cur.leftArmLen) * spring; cur.vLeftLen *= friction; cur.leftArmLen += cur.vLeftLen;
+  cur.vRightLen += (target.rightArmLen - cur.rightArmLen) * spring; cur.vRightLen *= friction; cur.rightArmLen += cur.vRightLen;
+  cur.vTaxis += (target.taxisOffset - cur.taxisOffset) * 0.05; cur.vTaxis *= 0.8; cur.taxisOffset += cur.vTaxis;
+
+  const W = ctx.canvas.width / (window.devicePixelRatio||1);
+  const H = ctx.canvas.height / (window.devicePixelRatio||1);
+  ctx.clearRect(0,0,W,H); ctx.fillStyle='#0f0f12'; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#27272a'; ctx.beginPath(); ctx.moveTo(0,H*0.85); ctx.lineTo(W,H*0.85); ctx.stroke();
+  const cx = W/2, baseY = H*0.85 + cur.taxisOffset, topY = baseY - 70, botY = baseY - 20;
+  
+  const legPhase = tSec*2;
+  const lX = cx - 10 + Math.sin(legPhase)*12, rX = cx + 10 + Math.sin(legPhase+Math.PI)*12;
+  
+  ctx.strokeStyle='#e5e5e5'; ctx.lineWidth=4; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(cx-8, botY); ctx.lineTo(lX, baseY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx+8, botY); ctx.lineTo(rX, baseY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx, topY); ctx.lineTo(cx, botY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx-20, topY); ctx.lineTo(cx+20, topY); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, topY-18, 16, 0, Math.PI*2); ctx.stroke();
+  
+  const lEX = cx-20 + Math.cos(cur.leftArmAngle)*cur.leftArmLen, lEY = topY + Math.sin(cur.leftArmAngle)*cur.leftArmLen;
+  ctx.beginPath(); ctx.moveTo(cx-20, topY); ctx.lineTo(lEX, lEY); ctx.stroke(); ctx.fillStyle='#0ea5e9'; ctx.beginPath(); ctx.arc(lEX, lEY, 6, 0, Math.PI*2); ctx.fill();
+  
+  const rEX = cx+20 + Math.cos(cur.rightArmAngle)*cur.rightArmLen, rEY = topY + Math.sin(cur.rightArmAngle)*cur.rightArmLen;
+  ctx.beginPath(); ctx.moveTo(cx+20, topY); ctx.lineTo(rEX, rEY); ctx.stroke(); ctx.fillStyle='#fbbf24'; ctx.beginPath(); ctx.arc(rEX, rEY, 6, 0, Math.PI*2); ctx.fill();
+  
+  ctx.fillStyle='#a1a1aa'; ctx.font='11px monospace'; ctx.fillText(`taxis: ${state.currentComp?state.currentComp.taxis:'-'} off:${cur.taxisOffset.toFixed(1)}`, 10, 22);
+}
+
+function drawLaban(ctx, flat, totalQ, curQ){
+  if(!ctx || totalQ === 0) return;
+  const W=ctx.canvas.width/(window.devicePixelRatio||1), H=ctx.canvas.height/(window.devicePixelRatio||1);
+  ctx.clearRect(0,0,W,H); ctx.fillStyle='#121216'; ctx.fillRect(0,0,W,H);
+  const staffX = W/2, leftX = W*0.25, rightX = W*0.75;
+  ctx.strokeStyle='#27272a'; ctx.lineWidth=1;
+  [leftX,staffX,rightX].forEach(x=>{ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();});
+  
+  let all=[]; for(let tid in flat) flat[tid].notes.forEach(n=>all.push({...n,tid:+tid}));
+  all.sort((a,b)=>a.startQ-b.startQ); let prev=null;
+  
+  all.forEach(note=>{
+    const yB = H - (note.startQ/totalQ)*H; const h = (note.durationQ/totalQ)*H; const yT = yB - h;
+    let xC = staffX; if(note.tid===1) xC = rightX; else if(note.tid===2) xC = leftX; else if(note.tid===3) xC = staffX-14; else if(note.tid===4) xC = staffX+14;
+    let dir = 'place'; if(prev){ const d = note.midi-prev.midi; if(d>2) dir='forward-high'; else if(d>0) dir='forward'; else if(d<-2) dir='back-low'; else if(d<0) dir='back'; }
+    prev=note; 
+    let col = '#a1a1aa'; if(dir.includes('forward')) col = '#10b981'; else if(dir.includes('back')) col = '#ef4444';
+    const level = note.midi<50?'low':note.midi>72?'high':'mid';
+    ctx.fillStyle = level==='high'?col:level==='low'?col+'AA':col;
+    ctx.fillRect(xC-16, yT, 32, Math.max(3,h));
+    ctx.fillStyle='#fff'; ctx.font='9px monospace'; ctx.fillText(dir[0].toUpperCase(), xC-3, (yT+yB)/2);
+  });
+  if(curQ!==undefined){ const y = H - (curQ/totalQ)*H; ctx.strokeStyle='#f59e0b'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+}
+
+function drawPianoRoll(ctx, flat, totalQ, regressionLine){
+  if(!ctx || totalQ === 0) return;
+  const W=ctx.canvas.width/(window.devicePixelRatio||1), H=ctx.canvas.height/(window.devicePixelRatio||1);
+  const midiMin=36, midiMax=86, range=midiMax-midiMin;
+  ctx.clearRect(0,0,W,H); ctx.fillStyle='#18181b'; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#27272a'; ctx.lineWidth=0.5;
+  for(let m=midiMin; m<=midiMax; m++) if(m%12===0){ const y = H-((m-midiMin)/range)*H; ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+  for(let q=0; q<=totalQ; q+=4){ const x = (q/totalQ)*W; ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+  
+  const cols=['#0284c7','#059669','#d97706','#7c3aed','#e11d48','#db2777'];
+  let i=0; 
+  for(let tid in flat){ 
+    ctx.fillStyle = cols[i%cols.length]; 
+    flat[tid].notes.forEach(n=>{ 
+      const x = (n.startQ/totalQ)*W, w = (n.durationQ/totalQ)*W; 
+      const y = H - ((n.midi-midiMin)/range)*H, h = Math.max(3, H/range*0.9); 
+      ctx.fillRect(x, y-h/2, Math.max(2,w), h); 
+    }); 
+    i++; 
+  }
+  
+  if(regressionLine){ 
+    ctx.strokeStyle='#f59e0b'; ctx.lineWidth=2; ctx.beginPath(); 
+    regressionLine.forEach((p,idx)=>{ 
+      const x = (p.x/totalQ)*W; const y = H - ((p.y-midiMin)/range)*H; 
+      if(idx===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); 
+    }); 
+    ctx.stroke(); 
+  }
+}
+
+// Regression Math
+function linearReg(notes){ const n=notes.length; if(n<2) return null; let Sx=0,Sy=0,Sxy=0,Sxx=0; notes.forEach(p=>{ Sx+=p.startQ; Sy+=p.midi; Sxy+=p.startQ*p.midi; Sxx+=p.startQ*p.startQ; }); const den=n*Sxx-Sx*Sx; if(Math.abs(den)<1e-6) return null; const m=(n*Sxy-Sx*Sy)/den, b=(Sy-m*Sx)/n; return {m,b}; }
+function quadReg(notes){ const n=notes.length; if(n<3) return null; let Sx=0,Sx2=0,Sx3=0,Sx4=0,Sy=0,Sxy=0,Sx2y=0; notes.forEach(p=>{ const x=p.startQ,y=p.midi,x2=x*x,x3=x2*x,x4=x3*x; Sx+=x;Sx2+=x2;Sx3+=x3;Sx4+=x4;Sy+=y;Sxy+=x*y;Sx2y+=x2*y;}); let A=[[Sx4,Sx3,Sx2,Sx2y],[Sx3,Sx2,Sx,Sxy],[Sx2,Sx,n,Sy]]; for(let i=0;i<3;i++){ let mr=i; for(let k=i+1;k<3;k++) if(Math.abs(A[k][i])>Math.abs(A[mr][i])) mr=k; [A[i],A[mr]]=[A[mr],A[i]]; if(Math.abs(A[i][i])<1e-9) return null; for(let k=i+1;k<3;k++){ const f=A[k][i]/A[i][i]; for(let j=i;j<4;j++) A[k][j]-=f*A[i][j]; } } let sol=[0,0,0]; for(let i=2;i>=0;i--){ let s=A[i][3]; for(let j=i+1;j<3;j++) s-=A[i][j]*sol[j]; sol[i]=s/A[i][i]; } return {a:sol[0],b:sol[1],c:sol[2]}; }
+function getRegLine(reg,mode,maxQ){ const pts=[]; for(let q=0; q<=maxQ; q+=maxQ/120){ const y=mode==='linear'?reg.m*q+reg.b:reg.a*q*q+reg.b*q+reg.c; pts.push({x:q,y}); } return pts; }
+function interpolateSeqs(a,b,t){ const max=Math.max(a.length,b.length); const res=[]; let cur=0; for(let i=0;i<max;i++){ const A=a[i%a.length], B=b[i%b.length]; const midi=Math.round(A.midi*(1-t)+B.midi*t); const dur=A.durationQ*(1-t)+B.durationQ*t; const vel=A.velocity*(1-t)+B.velocity*t; res.push({pitchName:midiToNote(midi),midi,startQ:cur,durationQ:dur,velocity:vel}); cur+=dur; } return res; }
+function extrapolateSeq(notes,extraBars,meter,mode){ const barQ=meter.num*(4/meter.den); const extraQ=extraBars*barQ; const avg=notes.slice(-4).reduce((s,n)=>s+n.durationQ,0)/Math.min(4,notes.length)||1; let reg = mode==='linear'?linearReg(notes):quadReg(notes); let cur=notes.length?notes[notes.length-1].startQ+notes[notes.length-1].durationQ:0; const res=[]; const steps=Math.ceil(extraQ/avg); for(let i=0;i<steps;i++){ let y; if(reg) y = mode==='linear'?reg.m*cur+reg.b : reg.a*cur*cur+reg.b*cur+reg.c; else y = notes.length?notes[notes.length-1].midi:60; y = Math.max(36,Math.min(84,Math.round(y))); res.push({pitchName:midiToNote(y),midi:y,startQ:cur,durationQ:avg,velocity:0.65}); cur+=avg; } return res; }
+function genAccomp(comp,flatObj){
+  const tonicM=comp.keyCentreStr.match(/([A-G][#b]?)/); const tonicName=tonicM?tonicM[1]:'D'; const isMinor=/minor/i.test(comp.keyCentreStr); const bassMidi=noteNameToMidi(tonicName+'2'); const midMidi=noteNameToMidi(tonicName+'3'); const fifth=midMidi+7, oct=midMidi+12; const barQ=comp.meter.num*(4/comp.meter.den); const totalBars=Math.ceil(flatObj.totalQ/barQ);
+  const bass=[]; for(let b=0;b<totalBars;b++) bass.push({pitchName:midiToNote(bassMidi),midi:bassMidi,startQ:b*barQ,durationQ:barQ,velocity:0.6});
+  const pad=[]; [midMidi,fifth,oct].forEach(m=>pad.push({pitchName:midiToNote(m),midi:m,startQ:0,durationQ:flatObj.totalQ,velocity:0.32}));
+  const lead=flatObj.flat[1]?.notes||flatObj.leadNotes; const thirds=[]; if(lead){ const intv=isMinor?3:4; lead.forEach(n=>thirds.push({pitchName:midiToNote(n.midi+intv),midi:n.midi+intv,startQ:n.startQ,durationQ:n.durationQ,velocity:n.velocity*0.6})); }
+  flatObj.flat[99]={name:'Auto Bass',notes:bass}; flatObj.flat[98]={name:'Auto Pad',notes:pad}; flatObj.flat[97]={name:'Auto Thirds',notes:thirds}; return flatObj;
+}
+
+// S-Expr Homoiconic
+function tokenize(s){ return s.replace(/\(/g,' ( ').replace(/\)/g,' ) ').trim().split(/\s+/).filter(t=>t.length); }
+function parseTokensRec(ts){ if(!ts.length) throw Error('EOF'); let t=ts.shift(); if(t==='('){ let list=[]; while(ts[0]!==')'){ if(!ts.length) throw Error('Missing )'); list.push(parseTokensRec(ts)); } ts.shift(); return list; } else if(t===')') throw Error('Unexp )'); else { if(!isNaN(t)) return Number(t); return t; } }
+function evalNode(node){
+  if(typeof node==='number') return node; if(typeof node==='string') return node;
+  if(Array.isArray(node)){ if(!node.length) return []; const head=node[0];
+    if(head==='seq'){ let r=[]; for(let i=1;i<node.length;i++){ const v=evalNode(node[i]); if(Array.isArray(v)) r=r.concat(v); else r.push(v); } return r; }
+    if(head==='note'){ const p=node[1]; const dRaw=node[2]; const vRaw=node[3]; let dur=1; if(typeof dRaw==='string'){ if(dRaw.includes('n')){ const n=parseInt(dRaw); dur = n===1?4 : n===2?2 : n===4?1 : n===8?0.5 : 1; } else dur=parseFloat(dRaw)||1; } else if(typeof dRaw==='number') dur=dRaw; let vel = typeof vRaw==='number'? (vRaw>1?vRaw/127:vRaw) : 0.7; return {pitchName:p,midi:noteNameToMidi(p),durationQ:dur,velocity:vel,startQ:0}; }
+    if(head==='transpose'){ const seq=evalNode(node[1]); const semi=evalNode(node[2]); return seq.map(n=>({...n,midi:n.midi+semi,pitchName:midiToNote(n.midi+semi)})); }
+    return node.map(evalNode);
+  }
+}
+function evalProgram(src){ const toks=tokenize(src); const prog=[]; while(toks.length) prog.push(parseTokensRec(toks)); let all=[]; prog.forEach(n=>{ const r=evalNode(n); if(Array.isArray(r)) all=all.concat(r); }); let cur=0; all.forEach(n=>{ if(n && n.durationQ){ n.startQ=cur; cur+=n.durationQ; } }); return all; }
+
+// Audio Engine & Playback
+let toneParts = [];
+async function play(){
+  await Tone.start(); stop(); log('Playing…');
+  
+  if(!effectsReady) {
+    masterReverb = new Tone.Freeverb({ roomSize: 0.7, dampening: 3000 }).toDestination();
+    masterReverb.wet.value = 0.25;
+    masterDelay = new Tone.PingPongDelay({ delayTime: "8n", feedback: 0.2 }).connect(masterReverb);
+    masterDelay.wet.value = 0.15;
+    effectsReady = true;
+  }
+
+  const tempo = state.currentComp.tempo; Tone.Transport.bpm.value = tempo; Tone.Transport.seconds = 0;
+  const instMap = {};
+  
+  for(let tid in state.currentFlat.flat){
+    const name = state.currentFlat.flat[tid].name.toLowerCase();
+    let instr; 
+    if(/drum|tupan|frame/.test(name)) instr = new Tone.MembraneSynth();
+    else if(/pad|drone|airy/.test(name)) instr = new Tone.PolySynth(Tone.Synth, {oscillator:{type:'fatsawtooth'}, envelope:{attack:0.8,decay:0.2,sustain:0.7,release:1.5}});
+    else if(/bass|pedal/.test(name)) instr = new Tone.MonoSynth({oscillator:{type:'triangle'}, envelope:{attack:0.05,sustain:0.8,release:0.8}});
+    else if(/cello|string|violin/.test(name)) instr = new Tone.PolySynth(Tone.AMSynth);
+    else instr = new Tone.PolySynth(Tone.FMSynth, {harmonicity:2, modulationIndex:4, envelope:{attack:0.12,decay:0.2,sustain:0.6,release:0.8}});
+    
+    // SAFE ROUTING: Decoupled to prevent Context Locks
+    const filt = new Tone.Filter(parseFloat(document.getElementById('timbre').value), 'lowpass');
+    instr.connect(filt);
+    filt.connect(masterReverb);
+    if (!/drum|bass/.test(name)) filt.connect(masterDelay);
+    filt.toDestination(); // Direct line backup
+    
+    instMap[tid] = {instr, filt};
+  }
+  state.instMap = instMap;
+
+  for(let tid in state.currentFlat.flat){
+    const notes = state.currentFlat.flat[tid].notes; const {instr} = instMap[tid];
+    const evs = notes.map(n=>({time: n.startQ*60/tempo, note: n}));
+    const part = new Tone.Part((time, ev)=>{ 
+      const n = ev.note; const dur = n.durationQ*60/tempo;
+      try{ if(instr instanceof Tone.MembraneSynth) instr.triggerAttackRelease('C2', dur, time, n.velocity); else instr.triggerAttackRelease(n.pitchName, dur, time, n.velocity); }catch(e){}
+      if(+tid===1){ Tone.Draw.schedule(()=>{ const a=pitchToAngles(n.midi,n.velocity); state.mannequinTarget.leftArmAngle=a.leftAngle; state.mannequinTarget.rightArmAngle=a.rightAngle; state.mannequinTarget.leftArmLen=a.len; state.mannequinTarget.rightArmLen=a.len; }, time); }
+    }, evs); part.start(0); toneParts.push(part);
+  }
+  
+  Tone.Transport.scheduleRepeat(time=>{ Tone.Draw.schedule(()=>{ state.currentQ = Tone.Transport.seconds*tempo/60; drawLaban(els.labanCtx, state.currentFlat.flat, state.currentFlat.totalQ, state.currentQ); if(state.currentComp.taxis==='lowering') state.mannequinTarget.taxisOffset = -state.currentQ*0.4; else if(state.currentComp.taxis==='raising') state.mannequinTarget.taxisOffset = state.currentQ*0.4; }, time); }, 0.05);
+  
+  Tone.Transport.start(); state.isPlaying = true; anim();
+}
+function stop(){ toneParts.forEach(p=>{try{p.dispose();}catch(e){}}); toneParts=[]; Tone.Transport.stop(); Tone.Transport.cancel(); state.isPlaying=false; }
+let animId;
+function anim(){ 
+  drawMannequin(els.mannequinCtx, state.mannequinState, state.mannequinTarget, Tone.Transport.seconds || 0); 
+  if(state.isPlaying) animId = requestAnimationFrame(anim); 
+}
+
+// UI Bindings (Wrapped in Try/Catch for safety)
+document.getElementById('btnParse').onclick = () => {
+  try {
+    const comps = parseDSL(els.input.value); state.comps = comps; 
+    if(!comps.length){ log('No pieces parsed'); return; }
+    state.currentComp = comps[0]; const flat = flattenComp(state.currentComp); state.currentFlat = flat;
+    
+    const mode = document.getElementById('regMode').value; 
+    let reg = mode==='linear' ? linearReg(flat.leadNotes) : quadReg(flat.leadNotes); 
+    state.regressionLine = reg ? getRegLine(reg, mode, flat.totalQ) : null;
+    
+    drawPianoRoll(els.pianoCtx, flat.flat, flat.totalQ, state.regressionLine); 
+    drawLaban(els.labanCtx, flat.flat, flat.totalQ, 0); 
+    drawMannequin(els.mannequinCtx, state.mannequinState, state.mannequinTarget, 0);
+    
+    log(`Parsed ${comps.length} piece(s). Current: ${state.currentComp.title} | ${flat.totalQ.toFixed(1)}q ${Object.keys(flat.flat).length} tracks`);
+    els.homoOut.value = JSON.stringify(state.currentFlat.flat[1]?.notes?.slice(0,8)||[], null, 2);
+  } catch(e) { logErr(e); }
+};
+
+document.getElementById('btnDonna').onclick=()=>{ try { els.input.value=els.input.value.split('🎼 Anya')[0]; document.getElementById('btnParse').click(); } catch(e) { logErr(e); } };
+document.getElementById('btnAnya').onclick=()=>{ try { const parts=els.input.value.split('🎼 Anya'); els.input.value='🎼 Anya'+(parts[1]||''); document.getElementById('btnParse').click(); } catch(e) { logErr(e); } };
+document.getElementById('btnPlay').onclick= async () => { try { await play(); } catch(e) { logErr(e); } };
+document.getElementById('btnStop').onclick=stop;
+document.getElementById('btnAccomp').onclick=()=>{ try { if(!state.currentFlat) return; genAccomp(state.currentComp,state.currentFlat); drawPianoRoll(els.pianoCtx,state.currentFlat.flat,state.currentFlat.totalQ,state.regressionLine); log('Accompaniment added'); } catch(e) { logErr(e); } };
+
+document.getElementById('transpose').oninput=e=>{ try { const v=+e.target.value; document.getElementById('transVal').textContent=v; if(!state.currentFlat) return; for(let tid in state.currentFlat.flat) state.currentFlat.flat[tid].notes.forEach(n=>{ n.midi=noteNameToMidi(n.pitchName)+v; n.pitchName=midiToNote(n.midi); }); const mode=document.getElementById('regMode').value; let reg=mode==='linear'?linearReg(state.currentFlat.leadNotes):quadReg(state.currentFlat.leadNotes); state.regressionLine=reg?getRegLine(reg,mode,state.currentFlat.totalQ):null; drawPianoRoll(els.pianoCtx,state.currentFlat.flat,state.currentFlat.totalQ,state.regressionLine); drawLaban(els.labanCtx,state.currentFlat.flat,state.currentFlat.totalQ,state.currentQ); } catch(e) { logErr(e); } };
+document.getElementById('timbre').oninput=e=>{ try { const f=+e.target.value; document.getElementById('timbreVal').textContent=f; for(let k in state.instMap){ try{state.instMap[k].filt.frequency.value=f;}catch(e){} } } catch(e) { logErr(e); } };
+document.getElementById('btnCadence').onclick=()=>{ try { if(!state.currentFlat) return; const tonicM=state.currentComp.keyCentreStr.match(/([A-G][#b]?)/); const tonic=tonicM?tonicM[1]:'D'; const tonicMidi=noteNameToMidi(tonic+'4'); Object.values(state.currentFlat.flat).forEach(tr=>{ if(!tr.notes.length) return; const last=tr.notes[tr.notes.length-1]; last.midi=tonicMidi; last.pitchName=midiToNote(tonicMidi); }); drawPianoRoll(els.pianoCtx,state.currentFlat.flat,state.currentFlat.totalQ,state.regressionLine); log('Cadence: resolved finals to '+tonic); } catch(e) { logErr(e); } };
+document.getElementById('taxis').oninput=e=>{ try { const v=parseFloat(e.target.value); document.getElementById('taxisVal').textContent=v<0?'lowering':v>0?'raising':'neutral'; state.mannequinTarget.taxisOffset=v*40; } catch(e) { logErr(e); } };
+document.getElementById('interp').oninput=e=>document.getElementById('interpVal').textContent=e.target.value;
+
+document.getElementById('btnInterp').onclick=()=>{ try { if(state.comps.length<2){ log('Need at least 2 comps parsed to interpolate'); return; } const t=parseFloat(document.getElementById('interp').value); const aFlat=flattenComp(state.comps[0]); const bFlat=flattenComp(state.comps[1]); const aNotes=aFlat.flat[1]?.notes||aFlat.leadNotes; const bNotes=bFlat.flat[1]?.notes||bFlat.leadNotes; const inter=interpolateSeqs(aNotes,bNotes,t); state.currentFlat.flat[1].notes=inter; state.currentFlat.leadNotes=inter.map(n=>({startQ:n.startQ,midi:n.midi})); state.currentFlat.totalQ=Math.max(state.currentFlat.totalQ, inter[inter.length-1].startQ+inter[inter.length-1].durationQ); const mode=document.getElementById('regMode').value; let reg=mode==='linear'?linearReg(state.currentFlat.leadNotes):quadReg(state.currentFlat.leadNotes); state.regressionLine=reg?getRegLine(reg,mode,state.currentFlat.totalQ):null; drawPianoRoll(els.pianoCtx,state.currentFlat.flat,state.currentFlat.totalQ,state.regressionLine); drawLaban(els.labanCtx,state.currentFlat.flat,state.currentFlat.totalQ,0); log(`Interpolated t=${t.toFixed(2)}`); } catch(e) { logErr(e); } };
+document.getElementById('btnExtrap').onclick=()=>{ try { if(!state.currentFlat) return; const bars=parseInt(document.getElementById('extBars').value)||2; const mode=document.getElementById('regMode').value; const lead=state.currentFlat.flat[1]?.notes||state.currentFlat.leadNotes; const extra=extrapolateSeq(lead.map(n=>({startQ:n.startQ,midi:n.midi,durationQ:n.durationQ})),bars,state.currentComp.meter,mode); state.currentFlat.flat[1].notes=state.currentFlat.flat[1].notes.concat(extra); state.currentFlat.totalQ=Math.max(state.currentFlat.totalQ,...extra.map(n=>n.startQ+n.durationQ)); state.currentFlat.leadNotes=state.currentFlat.flat[1].notes.map(n=>({startQ:n.startQ,midi:n.midi})); let reg=mode==='linear'?linearReg(state.currentFlat.leadNotes):quadReg(state.currentFlat.leadNotes); state.regressionLine=reg?getRegLine(reg,mode,state.currentFlat.totalQ):null; drawPianoRoll(els.pianoCtx,state.currentFlat.flat,state.currentFlat.totalQ,state.regressionLine); drawLaban(els.labanCtx,state.currentFlat.flat,state.currentFlat.totalQ,0); log(`Extrapolated ${bars} bars`); } catch(e) { logErr(e); } };
+document.getElementById('btnEvalSexpr').onclick=()=>{ try{ const notes=evalProgram(els.sexpr.value); if(!notes.length){ log('S-Expr produced no notes'); return; } if(!state.currentFlat){ state.currentComp={title:'S-Expr Piece',meter:{num:4,den:4},tempo:100,keyCentreStr:'C major',taxis:'raising',trackDef:{1:{name:'Lead S-Expr'}}}; state.currentFlat={flat:{1:{name:'Lead S-Expr',notes}},totalQ:notes.reduce((s,n)=>s+n.durationQ,0),leadNotes:notes.map(n=>({startQ:n.startQ,midi:n.midi}))}; } else { state.currentFlat.flat[1].notes=notes; state.currentFlat.leadNotes=notes.map(n=>({startQ:n.startQ,midi:n.midi})); state.currentFlat.totalQ=notes.reduce((s,n)=>Math.max(s,n.startQ+n.durationQ),0); } const mode=document.getElementById('regMode').value; let reg=mode==='linear'?linearReg(state.currentFlat.leadNotes):quadReg(state.currentFlat.leadNotes); state.regressionLine=reg?getRegLine(reg,mode,state.currentFlat.totalQ):null; drawPianoRoll(els.pianoCtx,state.currentFlat.flat,state.currentFlat.totalQ,state.regressionLine); drawLaban(els.labanCtx,state.currentFlat.flat,state.currentFlat.totalQ,0); log(`S-Expr evaluated: ${notes.length} notes`); els.homoOut.value=JSON.stringify(notes.slice(0,12),null,2); }catch(e){ logErr(e); } };
+document.getElementById('btnReify').onclick=()=>{ try { if(!state.currentFlat) return; const lead=state.currentFlat.flat[1]?.notes||[]; let s='(seq\n'; lead.slice(0,32).forEach(n=>{ s+=`  (note ${n.pitchName} ${n.durationQ} ${(n.velocity*127|0)})\n`; }); s+=')'; els.sexpr.value=s; log('Reified current lead to S-Expr'); } catch(e) { logErr(e); } };
+document.getElementById('btnExport').onclick=()=>{ try { if(!state.currentFlat) return; const midi=new Midi(); midi.header.tempos.push({ticks:0,bpm:state.currentComp.tempo}); midi.header.timeSignatures.push({ticks:0,timeSignature:[state.currentComp.meter.num,state.currentComp.meter.den]}); for(let tid in state.currentFlat.flat){ const tr=midi.addTrack(); tr.name=state.currentFlat.flat[tid].name; state.currentFlat.flat[tid].notes.forEach(n=>{ tr.addNote({midi:n.midi,time:n.startQ*60/state.currentComp.tempo,duration:n.durationQ*60/state.currentComp.tempo,velocity:n.velocity}); }); } const arr=midi.toArray(); const blob=new Blob([arr],{type:'audio/midi'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=(state.currentComp.title||'piece')+'.mid'; a.click(); URL.revokeObjectURL(url); } catch(e) { logErr(e); } };
+
+let music_rnn = null;
+document.getElementById('btnAi').onclick = async () => { 
+  try { 
+    if(!state.currentFlat){ log('Parse first'); return; } 
+    if(!music_rnn){ log('Loading Magenta...'); music_rnn=new mm.MusicRNN('https://storage.googleapis.com/magentadata/js/checkpoints/music_rnn/basic_rnn'); await music_rnn.initialize(); } 
+    const lead=state.currentFlat.flat[1].notes; const spq=2; const mNotes=lead.map(n=>({pitch:n.midi,quantizedStartStep:Math.round(n.startQ*spq),quantizedEndStep:Math.round((n.startQ+n.durationQ)*spq)})); const total=Math.max(...mNotes.map(n=>n.quantizedEndStep)); const seq={notes:mNotes,quantizationInfo:{stepsPerQuarter:spq},tempos:[{time:0,qpm:state.currentComp.tempo}],totalQuantizedSteps:total}; log('AI continuing...'); 
+    const cont=await music_rnn.continueSequence(seq,32,1.0); 
+    const extra=cont.notes.filter(n=>n.quantizedStartStep>=total).map(n=>({pitchName:midiToNote(n.pitch),midi:n.pitch,startQ:n.quantizedStartStep/spq,durationQ:(n.quantizedEndStep-n.quantizedStartStep)/spq,velocity:0.7})); state.currentFlat.flat[1].notes=state.currentFlat.flat[1].notes.concat(extra); state.currentFlat.totalQ=Math.max(state.currentFlat.totalQ,...extra.map(n=>n.startQ+n.durationQ)); drawPianoRoll(els.pianoCtx,state.currentFlat.flat,state.currentFlat.totalQ,state.regressionLine); log(`AI added ${extra.length} notes`); 
+  } catch(e) { logErr(e); } 
+};
+
+// Safe Startup
+window.addEventListener('load', () => { 
+  try {
+    document.getElementById('btnParse').click(); 
+    drawMannequin(els.mannequinCtx, state.mannequinState, state.mannequinTarget, 0); 
+  } catch (e) {
+    logErr(e);
+  }
+});
+</script>
+</body>
+</html>

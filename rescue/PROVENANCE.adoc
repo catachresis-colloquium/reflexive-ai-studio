@@ -1,0 +1,64 @@
+= Recovery provenance
+
+Observation date: 2026-08-31.
+
+This document records source identity without claiming that a later timestamp
+makes an artifact more canonical. Original Zotero files remain untouched.
+
+== Preserved source artifacts
+
+[cols="1,2,1,2",options="header"]
+|===
+|Repository path |Original source |Bytes |SHA-256
+
+|`archive/prototypes/reflexive-studio-a.html`
+|`C:\Users\USER\Zotero\storage\634VDNBF\reflexive studio - a.html`
+|40,518
+|`66323759da684caddf9950e66d115d8de3a4ae0580046558854785d92b3094a0`
+
+|`archive/prototypes/reflexive2studio-b.html`
+|`C:\Users\USER\Zotero\storage\MKH9LL7S\reflexive2studio - b.html`
+|69,371
+|`92754eba0d3526cd3dd7b7275867881c97c3be8c15d8c092c89d9c6357988b5c`
+
+|`archive/recovered-base/reflexive-ai-studio.html`
+|`C:\Users\USER\Zotero\storage\REPEKCSK\Reflexive AI Studio.html`
+|79,568
+|`66aaa0aaba45d38b018e2be06546fd7cd23b4816c52901e791abdef58bba5949`
+|===
+
+A second Zotero copy at
+`C:\Users\USER\Zotero\storage\3JP2NT4E\Reflexive AI Studio.html` has the same
+79,568-byte length and the same SHA-256. It is recorded but not duplicated in
+the repository.
+
+== Private provenance retained only at source
+
+`C:\Users\USER\Zotero\storage\DP4SBBA3\Labanotation Studio Overhaul - c.html`
+is a 901,272-byte saved ChatGPT conversation with SHA-256
+`b79f76e9ddf24ca71a12f619fb5a6d23b40a8e99524e44b3416f7681abe8f369`.
+It records the likely transformation lineage, but it also contains unrelated
+private sidebar/workspace material. The conversation is deliberately not
+copied to GitHub; its original remains in Zotero.
+
+The conversation explicitly names an uploaded `reflexive2studio.html` and two
+generated deliverables: `labanotation_studio.html` and
+`LABANOTATION_STUDIO_NOTES.md`. Timestamps and content strongly suggest that
+the recovered v2 and polished base are renamed copies of the two HTML roles,
+but the filename mapping is not cryptographically proved.
+
+== Ruled-out archive
+
+`C:\Users\USER\Zotero\storage\GMB6IU7K\threejs-behavioral-sandbox.zip`
+has SHA-256
+`6d9b257ee9212561ec902b10bc45e431050b7b5454017fbc38f5e0f5e4bdc69c`.
+Its listing identifies a TypeScript React cat-AI/game sandbox, not this studio.
+It is not included.
+
+== External inspiration
+
+The NauticalCore Semaphore Flag Animator was a feasibility catalyst: seeing a
+browser-based semaphore animation made an audio/choreographic studio appear
+practical. It is not recovered source, a component, proof of derivation, or the
+missing archive.
+

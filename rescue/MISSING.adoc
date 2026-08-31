@@ -1,0 +1,25 @@
+= Missing and separately bounded recovery targets
+
+Confirmed or likely missing:
+
+* `LABANOTATION_STUDIO_NOTES.md`.
+* The original-name `labanotation_studio.html`, unless the preserved polished
+  base is ultimately accepted as its renamed copy.
+* The original-name `reflexive2studio.html`, unless the preserved v2 is
+  ultimately accepted as its renamed copy.
+* `Labanotation Studio Overhaul_files/saved_resource(1).html` and the absent
+  saved-page companion directory.
+* The user's broader original design notes.
+* Any exported score, DSL, MIDI, or Laban data files.
+* Any accompanying archive. The recovered conversation does not establish
+  that a ZIP was generated or give one a name.
+
+The polished scaffold stores unsaved projects in browser local storage under
+the key `reflexive-laban-autosave`. Searching a browser profile may expose
+unrelated history, credentials, and personal data, so that recovery requires a
+separately authorised and narrowly scoped privacy pass.
+
+Recovered archives must be secret-scanned before listing or extraction and
+must be extracted into an isolated new directory without overwriting these
+known artifacts.
+
