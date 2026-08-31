@@ -13,6 +13,18 @@ snapshot, not the integrated final studio and not a deployment.
 * `archive/recovered-base/reflexive-ai-studio.html` — the polished,
   dependency-free Labanotation/movement-workbench scaffold.
 
+== Active studio edition
+
+`studio/reflexive-ai-studio.html` is the forward-development edition. It began
+as an exact copy of the recovered polished base, while the three files under
+`archive/` remain immutable recovery evidence.
+
+The active edition now adds dependency-free Standard MIDI File export. Each
+performer becomes a MIDI track; score timing, tempo, and meter are preserved,
+movement events become labelled notes, and text annotations become MIDI
+markers. The mapping is deterministic so the same movement score produces the
+same musical structure without a network dependency or external library.
+
 The first two files contain valuable music DSL, synthesis, MIDI, Magenta,
 mannequin, and heuristic music-to-movement work, together with known prototype
 defects. The polished base contains a substantial score editor but does not
@@ -32,4 +44,3 @@ Keep this repository private until authorship and licensing are resolved.
 
 See `rescue/PROVENANCE.adoc` for hashes and lineage and
 `rescue/MISSING.adoc` for the remaining recovery targets.
-
